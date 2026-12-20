@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Шпаргалка по математике — 123 вопроса к экзамену</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0b1120;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Подсветка найденных слов */
+    mark.hl {
+      background-color: #facc15;
+      color: #0f172a;
+      padding: 0 3px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    /* Оформление формул */
+    .f {
+      display: inline-block;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #7dd3fc;
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-family: 'Cambria Math', 'Times New Roman', serif;
+      font-size: 1.04em;
+      margin: 1px 0;
+    }
+    .fb {
+      display: block;
+      background: rgba(15, 23, 42, 0.92);
+      border-left: 3px solid #38bdf8;
+      color: #7dd3fc;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-family: 'Cambria Math', 'Times New Roman', serif;
+      font-size: 1.08em;
+      margin: 8px 0;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    /* Матрицы в HTML */
+    .mtx {
+      display: inline-table;
+      vertical-align: middle;
+      border-left: 2px solid #7dd3fc;
+      border-right: 2px solid #7dd3fc;
+      border-radius: 4px;
+      padding: 0 6px;
+      margin: 2px 4px;
+      font-family: 'Cambria Math', 'Times New Roman', serif;
+      color: #e0f2fe;
+    }
+    .mtx tr td {
+      padding: 1px 6px;
+      text-align: center;
+      font-size: 0.95em;
+    }
+
+    /* Скрытие скроллбара для чипсов на мобильных */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-white">
+
+  <!-- Фиксированная верхняя панель с умным поиском -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-xl">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-3">
+      <!-- Верхняя строка: заголовок и счётчик -->
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 shrink-0 rounded-lg bg-sky-500/20 border border-sky-500/40 flex items-center justify-center text-sky-400 font-bold text-lg">
+            ∑
+          </div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-100 truncate">
+            Шпаргалка по математике
+          </h1>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="counter" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-sky-300 border border-slate-700">
+            Найдено: 123 из 123
+          </span>
+        </div>
+      </div>
+
+      <!-- Большая строка умного поиска -->
+      <div class="relative mb-2.5">
+        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+        </div>
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Впиши слова из вопроса (например: площадь треуг три)...  [/]"
+          autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+          class="w-full pl-11 pr-12 py-3 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 placeholder-slate-400 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition shadow-inner"
+        >
+        <button
+          id="clearBtn"
+          type="button"
+          title="Очистить поиск (Esc)"
+          class="hidden absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-white active:scale-95 transition text-2xl leading-none font-light"
+        >
+          ×
+        </button>
+      </div>
+
+      <!-- Фильтр разделов (чипсы) + Развернуть/Свернуть -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div id="categoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+          <button data-cat="all" class="cat-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition bg-sky-500 text-white shadow">
+            Все (123)
+          </button>
+          <button data-cat="geom" class="cat-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+            Геометрия и триг. (19)
+          </button>
+          <button data-cat="constr" class="cat-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+            Построения (8)
+          </button>
+          <button data-cat="limits" class="cat-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+            Матанализ и пределы (10)
+          </button>
+          <button data-cat="calc" class="cat-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+            Производные и интегралы (17)
+          </button>
+          <button data-cat="linalg" class="cat-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+            Линейная алгебра (31)
+          </button>
+          <button data-cat="prob" class="cat-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+            Вероятность и статистика (38)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-auto">
+          <button id="expandAllBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            Развернуть все
+          </button>
+          <button id="collapseAllBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            Свернуть все
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основной список карточек -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-4">
+    <!-- Плашка для неточного (частичного) поиска -->
+    <div id="fallbackBanner" class="hidden mb-3 px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-medium flex items-center gap-2">
+      <span>⚠️</span>
+      <span>Точных совпадений нет, показаны похожие (найдено хотя бы одно слово из запроса):</span>
+    </div>
+
+    <div id="questionsList" class="space-y-2.5"></div>
+
+    <!-- Состояние "Вообще ничего не найдено" -->
+    <div id="emptyState" class="hidden text-center py-14 px-4 bg-slate-900/60 rounded-2xl border border-slate-800 border-dashed">
+      <div class="text-4xl mb-2">🔍</div>
+      <h2 class="text-base font-semibold text-slate-200 mb-1">Совпадений не найдено</h2>
+      <p class="text-xs sm:text-sm text-slate-400 mb-4">Попробуйте ввести корень слова или другое слово из вопроса.</p>
+      <button id="resetSearchBtn" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium transition">
+        Сбросить поиск
+      </button>
+    </div>
+  </main>
+
+  <!-- Кнопка Наверх -->
+  <button
+    id="scrollTopBtn"
+    title="Наверх"
+    class="fixed bottom-5 right-5 z-40 w-11 h-11 rounded-full bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-900/50 flex items-center justify-center transition-all opacity-0 pointer-events-none translate-y-2 border border-sky-400/30"
+  >
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+    </svg>
+  </button>
+
+  <footer class="border-t border-slate-800 py-4 text-center text-xs text-slate-500 px-3">
+    Автономная шпаргалка • 123 вопроса с полными ответами • Клавиши: <kbd class="px-1.5 py-0.5 bg-slate-800 text-slate-300 rounded border border-slate-700">/</kbd> — поиск, <kbd class="px-1.5 py-0.5 bg-slate-800 text-slate-300 rounded border border-slate-700">Esc</kbd> — очистить
+  </footer>
+
+  <script>
+    const CAT_META = {
+      geom:   { name: 'Геометрия и тригонометрия', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+      constr: { name: 'Построения', badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30' },
+      limits: { name: 'Матанализ и пределы', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
+      calc:   { name: 'Производные и интегралы', badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30' },
+      linalg: { name: 'Линейная алгебра и матрицы', badge: 'bg-purple-500/15 text-purple-300 border-purple-500/30' },
+      prob:   { name: 'Вероятность и статистика', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30' }
+    };
+
+    const QA_DATA = [
+      // === РАЗДЕЛ 1: ГЕОМЕТРИЯ И ТРИГОНОМЕТРИЯ (1–19) ===
+      { id: 1, cat: 'geom',
+        q: 'Что называется синусом острого угла прямоугольного треугольника?',
+        a: '<strong>Синусом острого угла</strong> прямоугольного треугольника называется отношение длины <em>противолежащего</em> этому углу катета к длине <em>гипотенузы</em>.<span class="fb">sin α = a / c</span>где <i>a</i> — противолежащий катет, <i>c</i> — гипотенуза. Для острого угла всегда 0 &lt; sin α &lt; 1.' },
+      { id: 2, cat: 'geom',
+        q: 'Что называется косинусом острого угла прямоугольного треугольника?',
+        a: '<strong>Косинусом острого угла</strong> прямоугольного треугольника называется отношение длины <em>прилежащего</em> к этому углу катета к длине <em>гипотенузы</em>.<span class="fb">cos α = b / c</span>где <i>b</i> — прилежащий катет, <i>c</i> — гипотенуза. Для острого угла всегда 0 &lt; cos α &lt; 1.' },
+      { id: 3, cat: 'geom',
+        q: 'Что называется тангенсом острого угла прямоугольного треугольника?',
+        a: '<strong>Тангенсом острого угла</strong> прямоугольного треугольника называется отношение длины <em>противолежащего</em> катета к длине <em>прилежащего</em> катета (либо отношение синуса этого угла к его косинусу).<span class="fb">tg α = a / b = sin α / cos α</span>где <i>a</i> — противолежащий катет, <i>b</i> — прилежащий катет.' },
+      { id: 4, cat: 'geom',
+        q: 'Сформулируйте теорему Пифагора.',
+        a: 'В прямоугольном треугольнике <strong>квадрат гипотенузы равен сумме квадратов катетов</strong>:<span class="fb">c<sup>2</sup> = a<sup>2</sup> + b<sup>2</sup></span>где <i>c</i> — гипотенуза, <i>a</i> и <i>b</i> — катеты. Следствия: <span class="f">c = √(a<sup>2</sup> + b<sup>2</sup>)</span>, <span class="f">a = √(c<sup>2</sup> − b<sup>2</sup>)</span>.' },
+      { id: 5, cat: 'geom',
+        q: 'Сформулируйте теорему синусов.',
+        a: 'Стороны произвольного треугольника пропорциональны синусам противолежащих углов. Это отношение равно диаметру описанной около треугольника окружности:<span class="fb">a / sin α = b / sin β = c / sin γ = 2R</span>где <i>a, b, c</i> — стороны, <i>α, β, γ</i> — противолежащие им углы, <i>R</i> — радиус описанной окружности.' },
+      { id: 6, cat: 'geom',
+        q: 'Сформулируйте теорему косинусов.',
+        a: 'Квадрат стороны треугольника равен сумме квадратов двух других его сторон без удвоенного произведения этих сторон на косинус угла между ними:<span class="fb">a<sup>2</sup> = b<sup>2</sup> + c<sup>2</sup> − 2·b·c·cos α</span>Обобщает теорему Пифагора на любой треугольник (при α = 90° имеем cos 90° = 0).' },
+      { id: 7, cat: 'geom',
+        q: 'Сформулируйте алгоритм решения прямоугольного треугольника по катету и гипотенузе.',
+        a: 'Дано: катет <i>a</i>, гипотенуза <i>c</i> (угол γ = 90°).<br>1. Найти второй катет по теореме Пифагора: <span class="f">b = √(c<sup>2</sup> − a<sup>2</sup>)</span>.<br>2. Найти острый угол α: <span class="f">sin α = a / c ⇒ α = arcsin(a / c)</span>.<br>3. Найти второй острый угол β: <span class="f">β = 90° − α</span>.' },
+      { id: 8, cat: 'geom',
+        q: 'Сформулируйте алгоритм решения прямоугольного треугольника по двум катетам.',
+        a: 'Дано: катеты <i>a</i> и <i>b</i> (угол γ = 90°).<br>1. Найти гипотенузу по теореме Пифагора: <span class="f">c = √(a<sup>2</sup> + b<sup>2</sup>)</span>.<br>2. Найти острый угол α через тангенс: <span class="f">tg α = a / b ⇒ α = arctg(a / b)</span>.<br>3. Найти второй острый угол β: <span class="f">β = 90° − α</span>.' },
+      { id: 9, cat: 'geom',
+        q: 'Сформулируйте алгоритм решения прямоугольного треугольника по гипотенузе и острому углу.',
+        a: 'Дано: гипотенуза <i>c</i> и острый угол α (угол γ = 90°).<br>1. Найти второй острый угол: <span class="f">β = 90° − α</span>.<br>2. Найти противолежащий катет: <span class="f">a = c · sin α</span>.<br>3. Найти прилежащий катет: <span class="f">b = c · cos α</span>.' },
+      { id: 10, cat: 'geom',
+        q: 'Сформулируйте алгоритм решения треугольника по трем сторонам.',
+        a: 'Дано: стороны <i>a, b, c</i> (проверяется неравенство треугольника).<br>1. По теореме косинусов найти один угол (лучше наибольший, против наибольшей стороны): <span class="f">cos α = (b<sup>2</sup> + c<sup>2</sup> − a<sup>2</sup>) / (2bc)</span>.<br>2. По теореме косинусов найти второй угол: <span class="f">cos β = (a<sup>2</sup> + c<sup>2</sup> − b<sup>2</sup>) / (2ac)</span>.<br>3. Найти третий угол: <span class="f">γ = 180° − (α + β)</span>.' },
+      { id: 11, cat: 'geom',
+        q: 'Сформулируйте алгоритм решения треугольника по двум сторонам и углу между ними.',
+        a: 'Дано: стороны <i>a, b</i> и угол γ между ними.<br>1. По теореме косинусов найти третью сторону: <span class="f">c = √(a<sup>2</sup> + b<sup>2</sup> − 2ab·cos γ)</span>.<br>2. По теореме косинусов найти угол α: <span class="f">cos α = (b<sup>2</sup> + c<sup>2</sup> − a<sup>2</sup>) / (2bc)</span>.<br>3. Найти третий угол: <span class="f">β = 180° − (α + γ)</span>.' },
+      { id: 12, cat: 'geom',
+        q: 'Сформулируйте алгоритм решения треугольника по двум сторонам и углу, противолежащему одной из этих сторон.',
+        a: 'Дано: стороны <i>a, b</i> и угол α (против <i>a</i>).<br>1. По теореме синусов найти <span class="f">sin β = (b · sin α) / a</span>.<br>2. Проанализировать число решений: если sin β &gt; 1 — решений нет; если sin β = 1 — β = 90° (1 решение); если sin β &lt; 1 — возможен острый угол β₁ и тупой β₂ = 180° − β₁ (проверить условие α + β₂ &lt; 180°).<br>3. Найти третий угол: <span class="f">γ = 180° − (α + β)</span>.<br>4. По теореме синусов найти третью сторону: <span class="f">c = (a · sin γ) / sin α</span>.' },
+      { id: 13, cat: 'geom',
+        q: 'Сформулируйте алгоритм решения треугольника по стороне и двум углам.',
+        a: 'Дано: сторона <i>a</i> и два угла (например, β и γ).<br>1. Найти третий угол: <span class="f">α = 180° − (β + γ)</span>.<br>2. По теореме синусов найти сторону <i>b</i>: <span class="f">b = (a · sin β) / sin α</span>.<br>3. По теореме синусов найти сторону <i>c</i>: <span class="f">c = (a · sin γ) / sin α</span>.' },
+      { id: 14, cat: 'geom',
+        q: 'Запишите формулу вычисления координат середины отрезка.',
+        a: 'Для отрезка с концами A(x<sub>1</sub>; y<sub>1</sub>) и B(x<sub>2</sub>; y<sub>2</sub>) координаты середины M(x<sub>m</sub>; y<sub>m</sub>) равны полусумме соответствующих координат концов:<span class="fb">x<sub>m</sub> = (x<sub>1</sub> + x<sub>2</sub>) / 2, &nbsp;&nbsp; y<sub>m</sub> = (y<sub>1</sub> + y<sub>2</sub>) / 2</span>В пространстве добавляется: <span class="f">z<sub>m</sub> = (z<sub>1</sub> + z<sub>2</sub>) / 2</span>.' },
+      { id: 15, cat: 'geom',
+        q: 'Запишите формулу вычисления длины отрезка по координатам его концов.',
+        a: 'Длина отрезка AB между точками A(x<sub>1</sub>; y<sub>1</sub>) и B(x<sub>2</sub>; y<sub>2</sub>) на плоскости:<span class="fb">AB = √((x<sub>2</sub> − x<sub>1</sub>)<sup>2</sup> + (y<sub>2</sub> − y<sub>1</sub>)<sup>2</sup>)</span>В пространстве:<span class="fb">AB = √((x<sub>2</sub> − x<sub>1</sub>)<sup>2</sup> + (y<sub>2</sub> − y<sub>1</sub>)<sup>2</sup> + (z<sub>2</sub> − z<sub>1</sub>)<sup>2</sup>)</span>' },
+      { id: 16, cat: 'geom',
+        q: 'Запишите формулу площади прямоугольного треугольника.',
+        a: 'Площадь прямоугольного треугольника равна половине произведения его катетов:<span class="fb">S = (a · b) / 2</span>где <i>a</i> и <i>b</i> — катеты.' },
+      { id: 17, cat: 'geom',
+        q: 'Запишите формулу вычисления площади треугольника по двум сторонам и углу между ними.',
+        a: 'Площадь треугольника равна половине произведения двух его сторон на синус угла между ними:<span class="fb">S = ½ · a · b · sin γ</span>где <i>a, b</i> — стороны, γ — угол между ними.' },
+      { id: 18, cat: 'geom',
+        q: 'Запишите формулу вычисления площади треугольника по трем сторонам.',
+        a: 'Вычисляется по <strong>формуле Герона</strong>:<span class="fb">S = √(p · (p − a) · (p − b) · (p − c))</span>где <i>a, b, c</i> — стороны треугольника, <i>p</i> — полупериметр: <span class="f">p = (a + b + c) / 2</span>.' },
+      { id: 19, cat: 'geom',
+        q: 'Запишите формулу вычисления площади многоугольника по координатам его вершин.',
+        a: 'Используется <strong>формула Гаусса (формула шнурования)</strong>. Для многоугольника с последовательно пронумерованными вершинами (x<sub>1</sub>, y<sub>1</sub>), …, (x<sub>n</sub>, y<sub>n</sub>):<span class="fb">S = ½ · | Σ (x<sub>i</sub>·y<sub>i+1</sub> − x<sub>i+1</sub>·y<sub>i</sub>) | &nbsp; (i = 1…n, где x<sub>n+1</sub> = x<sub>1</sub>, y<sub>n+1</sub> = y<sub>1</sub>)</span>' },
+
+      // === РАЗДЕЛ 2: ГЕОМЕТРИЧЕСКИЕ ПОСТРОЕНИЯ (20–27) ===
+      { id: 20, cat: 'constr',
+        q: 'Опишите способ построения прямого угла без использования циркуля.',
+        a: 'Используется <strong>правило египетского треугольника</strong> (соотношение сторон 3 : 4 : 5, так как 3<sup>2</sup> + 4<sup>2</sup> = 5<sup>2</sup>).<br>1. Отложить отрезок длиной 4 ед.<br>2. От одного его конца отложить 3 ед., от другого — 5 ед. и соединить свободные концы.<br>3. Угол между сторонами 3 и 4 будет строго равен 90°.<br>Также можно использовать угольник или двойной перегиб листа бумаги (согнуть пополам и сложить повторно так, чтобы первая линия сгиба совпала сама с собой).' },
+      { id: 21, cat: 'constr',
+        q: 'Опишите способ построения прямой, параллельной данной и проходящей через данную точку.',
+        a: 'Даны прямая <i>a</i> и точка <i>M</i> вне её.<br>1. Приложить одну сторону прямоугольного угольника к прямой <i>a</i>, а к другой стороне — линейку.<br>2. Удерживая линейку неподвижно, сдвигать угольник вдоль неё до тех пор, пока его первая сторона не пройдёт через точку <i>M</i>.<br>3. Провести прямую через точку <i>M</i> вдоль угольника — она параллельна <i>a</i>.' },
+      { id: 22, cat: 'constr',
+        q: 'Опишите способ построения прямой, перпендикулярной данной и проходящей через данную точку, не лежащую на данной прямой.',
+        a: 'Даны прямая <i>a</i> и точка <i>M ∉ a</i>.<br>1. Из точки <i>M</i> провести дугу радиусом, большим расстояния до прямой <i>a</i>, так чтобы она пересекла <i>a</i> в двух точках <i>A</i> и <i>B</i>.<br>2. Из точек <i>A</i> и <i>B</i> провести две дуги одинакового радиуса (большего половины <i>AB</i>) по другую сторону прямой до пересечения в точке <i>N</i>.<br>3. Провести прямую <i>MN</i> — она перпендикулярна прямой <i>a</i>.' },
+      { id: 23, cat: 'constr',
+        q: 'Опишите способ построения прямой, перпендикулярной данной и проходящей через данную точку, лежащую на данной прямой.',
+        a: 'Даны прямая <i>a</i> и точка <i>M ∈ a</i>.<br>1. Из точки <i>M</i> провести окружность произвольного радиуса; отметить точки пересечения <i>A</i> и <i>B</i> с прямой <i>a</i>.<br>2. Из точек <i>A</i> и <i>B</i> провести две дуги одинакового радиуса (большего <i>AM</i>) до пересечения в точке <i>K</i>.<br>3. Провести прямую <i>MK</i> — она перпендикулярна прямой <i>a</i>.' },
+      { id: 24, cat: 'constr',
+        q: 'Опишите способ нахождения середины отрезка.',
+        a: 'Для отрезка <i>AB</i> (метод серединного перпендикуляра):<br>1. Из точек <i>A</i> и <i>B</i> провести две дуги одинакового радиуса (строго большего половины <i>AB</i>).<br>2. Отметить две точки пересечения дуг — <i>C</i> и <i>D</i>.<br>3. Провести прямую <i>CD</i>. Точка <i>M</i> пересечения <i>CD</i> и <i>AB</i> — середина отрезка.' },
+      { id: 25, cat: 'constr',
+        q: 'Опишите способ построения биссектрисы угла.',
+        a: 'Дан угол с вершиной <i>O</i>.<br>1. Из вершины <i>O</i> провести дугу произвольного радиуса, пересекающую стороны угла в точках <i>A</i> и <i>B</i>.<br>2. Из точек <i>A</i> и <i>B</i> провести две дуги одинакового радиуса (большего половины <i>AB</i>) внутри угла до пересечения в точке <i>K</i>.<br>3. Провести луч <i>OK</i> — это искомая биссектриса угла.' },
+      { id: 26, cat: 'constr',
+        q: 'Опишите способ построения треугольника по трем сторонам.',
+        a: 'Даны отрезки <i>a, b, c</i> (выполняется неравенство треугольника).<br>1. Провести прямую и отложить на ней отрезок <i>AB = c</i>.<br>2. Из точки <i>A</i> провести дугу радиусом <i>b</i>.<br>3. Из точки <i>B</i> провести дугу радиусом <i>a</i>.<br>4. Точку пересечения дуг обозначить <i>C</i> и соединить отрезками с <i>A</i> и <i>B</i>. Треугольник <i>ABC</i> построен.' },
+      { id: 27, cat: 'constr',
+        q: 'Опишите способ построения дуги по трем точкам.',
+        a: 'Даны три точки <i>A, B, C</i>, не лежащие на одной прямой.<br>1. Соединить точки отрезками (хордами) <i>AB</i> и <i>BC</i>.<br>2. Построить серединные перпендикуляры к отрезкам <i>AB</i> и <i>BC</i>.<br>3. Точка <i>O</i> их пересечения — центр окружности.<br>4. Провести циркулем из центра <i>O</i> дугу радиусом <i>OA</i> (= <i>OB</i> = <i>OC</i>) через точки <i>A, B, C</i>.' },
+
+      // === РАЗДЕЛ 3: МАТЕМАТИЧЕСКИЙ АНАЛИЗ И ПРЕДЕЛЫ (28–37) ===
+      { id: 28, cat: 'limits',
+        q: 'Что называется математическим анализом?',
+        a: '<strong>Математический анализ</strong> — раздел математики, изучающий функции и их обобщения методом предельного перехода. Включает теорию пределов, дифференциальное и интегральное исчисления, ряды и дифференциальные уравнения.' },
+      { id: 29, cat: 'limits',
+        q: 'Что называется функцией?',
+        a: '<strong>Функцией</strong> <i>y = f(x)</i> называется правило (закон соответствия), при котором каждому значению независимой переменной (аргумента) <i>x</i> из области определения <i>D(f)</i> ставится в соответствие <strong>единственное</strong> значение зависимой переменной <i>y</i> из области значений <i>E(f)</i>.' },
+      { id: 30, cat: 'limits',
+        q: 'Что называется пределом функции в данной точке?',
+        a: 'Число <i>A</i> называется <strong>пределом функции</strong> <i>f(x)</i> при <i>x → x<sub>0</sub></i>, если для любого ε &gt; 0 существует такое δ &gt; 0, что для всех <i>x ≠ x<sub>0</sub></i> из неравенства 0 &lt; |x − x<sub>0</sub>| &lt; δ следует |f(x) − A| &lt; ε.<span class="fb">lim(x → x<sub>0</sub>) f(x) = A</span>' },
+      { id: 31, cat: 'limits',
+        q: 'Какая функция называется непрерывной?',
+        a: 'Функция <i>f(x)</i> называется <strong>непрерывной в точке x<sub>0</sub></strong>, если предел функции в этой точке существует и равен значению функции в ней:<span class="fb">lim(x → x<sub>0</sub>) f(x) = f(x<sub>0</sub>)</span>Функция непрерывна на промежутке, если она непрерывна в каждой его точке (график можно провести без отрыва руки).' },
+      { id: 32, cat: 'limits',
+        q: 'Сформулируйте правило вычисления предела непрерывной функции.',
+        a: 'Чтобы найти предел непрерывной функции в точке <i>x<sub>0</sub></i>, нужно <strong>подставить значение x<sub>0</sub> непосредственно вместо аргумента x</strong> в выражение функции:<span class="fb">lim(x → x<sub>0</sub>) f(x) = f(x<sub>0</sub>)</span>' },
+      { id: 33, cat: 'limits',
+        q: 'Перечислите неопределенности, которые могут возникать при вычислении пределов.',
+        a: 'Существует <strong>7 основных видов неопределенностей</strong>:<span class="fb">0/0, &nbsp;&nbsp; ∞/∞, &nbsp;&nbsp; ∞ − ∞, &nbsp;&nbsp; 0 · ∞, &nbsp;&nbsp; 1<sup>∞</sup>, &nbsp;&nbsp; 0<sup>0</sup>, &nbsp;&nbsp; ∞<sup>0</sup></span>Их значение нельзя определить простой подстановкой — требуется алгебраическое преобразование или специальные правила (например, правило Лопиталя).' },
+      { id: 34, cat: 'limits',
+        q: 'Приведите пример раскрытия неопределенности 0/0 методом разложения на множители.',
+        a: 'Вычислим предел:<span class="fb">lim(x → 2) (x<sup>2</sup> − 4) / (x − 2) = [0/0]</span>Разложим числитель по разности квадратов и сократим (x − 2):<span class="fb">= lim(x → 2) [(x − 2)(x + 2)] / (x − 2) = lim(x → 2) (x + 2) = 4</span>' },
+      { id: 35, cat: 'limits',
+        q: 'Приведите пример раскрытия неопределенности 0/0 методом избавления от иррациональности.',
+        a: 'Вычислим предел:<span class="fb">lim(x → 0) (√(1 + x) − 1) / x = [0/0]</span>Домножим числитель и знаменатель на сопряжённое выражение (√(1 + x) + 1):<span class="fb">= lim(x → 0) (1 + x − 1) / [x·(√(1 + x) + 1)] = lim(x → 0) 1 / (√(1 + x) + 1) = 1/2</span>' },
+      { id: 36, cat: 'limits',
+        q: 'Приведите пример раскрытия неопределенности ∞ - ∞.',
+        a: 'Вычислим предел при x → +∞:<span class="fb">lim(x → ∞) (√(x<sup>2</sup> + 2x) − x) = [∞ − ∞]</span>Домножим и разделим на сопряжённое (√(x<sup>2</sup> + 2x) + x):<span class="fb">= lim(x → ∞) 2x / (√(x<sup>2</sup> + 2x) + x) = lim(x → ∞) 2 / (√(1 + 2/x) + 1) = 2/2 = 1</span>' },
+      { id: 37, cat: 'limits',
+        q: 'Запишите формулы замечательных пределов.',
+        a: '<strong>Первый замечательный предел:</strong><span class="fb">lim(x → 0) (sin x / x) = 1</span><strong>Второй замечательный предел:</strong><span class="fb">lim(x → ∞) (1 + 1/x)<sup>x</sup> = e &nbsp;&nbsp; (или lim(t → 0) (1 + t)<sup>1/t</sup> = e, &nbsp; e ≈ 2,71828)</span>' },
+
+      // === РАЗДЕЛ 4: ПРОИЗВОДНЫЕ, ИНТЕГРАЛЫ И ДИФФУРЫ (38–54) ===
+      { id: 38, cat: 'calc',
+        q: 'Что называется производной функции?',
+        a: '<strong>Производной функции</strong> <i>y = f(x)</i> в точке <i>x<sub>0</sub></i> называется предел отношения приращения функции Δy к приращению аргумента Δx при Δx → 0:<span class="fb">f′(x<sub>0</sub>) = lim(Δx → 0) (Δy / Δx) = lim(Δx → 0) [f(x<sub>0</sub> + Δx) − f(x<sub>0</sub>)] / Δx</span>' },
+      { id: 39, cat: 'calc',
+        q: 'Что называется дифференциальным исчислением?',
+        a: '<strong>Дифференциальное исчисление</strong> — раздел математического анализа, изучающий производные и дифференциалы функций, правила их вычисления и применение к исследованию функций (монотонность, экстремумы, скорость изменения).' },
+      { id: 40, cat: 'calc',
+        q: 'Сформулируйте основные правила дифференцирования.',
+        a: 'Пусть <i>u, v</i> — дифференцируемые функции, <i>C</i> — константа:<br>1. <span class="f">(C)′ = 0</span>, &nbsp; <span class="f">(C · u)′ = C · u′</span><br>2. Сумма/разность: <span class="f">(u ± v)′ = u′ ± v′</span><br>3. Произведение: <span class="f">(u · v)′ = u′·v + u·v′</span><br>4. Частное: <span class="f">(u / v)′ = (u′·v − u·v′) / v<sup>2</sup></span> (v ≠ 0).' },
+      { id: 41, cat: 'calc',
+        q: 'Запишите формулы производных элементарных функций.',
+        a: '• <span class="f">(x<sup>n</sup>)′ = n · x<sup>n−1</sup></span> &nbsp; • <span class="f">(√x)′ = 1 / (2√x)</span> &nbsp; • <span class="f">(1/x)′ = −1 / x<sup>2</sup></span><br>• <span class="f">(e<sup>x</sup>)′ = e<sup>x</sup></span> &nbsp; • <span class="f">(a<sup>x</sup>)′ = a<sup>x</sup> · ln a</span><br>• <span class="f">(ln x)′ = 1 / x</span> &nbsp; • <span class="f">(log<sub>a</sub> x)′ = 1 / (x · ln a)</span><br>• <span class="f">(sin x)′ = cos x</span> &nbsp; • <span class="f">(cos x)′ = −sin x</span><br>• <span class="f">(tg x)′ = 1 / cos<sup>2</sup>x</span> &nbsp; • <span class="f">(ctg x)′ = −1 / sin<sup>2</sup>x</span><br>• <span class="f">(arcsin x)′ = 1 / √(1 − x<sup>2</sup>)</span> &nbsp; • <span class="f">(arctg x)′ = 1 / (1 + x<sup>2</sup>)</span>' },
+      { id: 42, cat: 'calc',
+        q: 'Сформулируйте правило вычисления производной сложной функции.',
+        a: 'Производная сложной функции <i>y = f(g(x))</i> равна произведению производной внешней функции по промежуточному аргументу на производную внутренней функции:<span class="fb">[f(g(x))]′ = f′(g(x)) · g′(x)</span>' },
+      { id: 43, cat: 'calc',
+        q: 'Приведите пример вычисления производной сложной функции.',
+        a: 'Найдём производную функции <i>y = sin(3x<sup>2</sup> + 5)</i>.<br>Внешняя функция — sin(u), внутренняя — u = 3x<sup>2</sup> + 5:<span class="fb">y′ = cos(3x<sup>2</sup> + 5) · (3x<sup>2</sup> + 5)′ = 6x · cos(3x<sup>2</sup> + 5)</span>' },
+      { id: 44, cat: 'calc',
+        q: 'В чем состоит геометрический смысл производной?',
+        a: 'Значение производной <i>f′(x<sub>0</sub>)</i> равно <strong>угловому коэффициенту k касательной</strong>, проведённой к графику функции <i>y = f(x)</i> в точке с абсциссой <i>x<sub>0</sub></i>, то есть тангенсу угла α наклона касательной к положительному направлению оси Ox:<span class="fb">f′(x<sub>0</sub>) = k = tg α</span>' },
+      { id: 45, cat: 'calc',
+        q: 'Что называется дифференциалом функции?',
+        a: '<strong>Дифференциалом функции</strong> <i>y = f(x)</i> (обозначается <i>dy</i>) называется главная линейная часть её приращения, равная произведению производной на дифференциал аргумента:<span class="fb">dy = f′(x) · dx</span>' },
+      { id: 46, cat: 'calc',
+        q: 'Что называется первообразной?',
+        a: 'Функция <i>F(x)</i> называется <strong>первообразной</strong> для функции <i>f(x)</i> на промежутке, если в каждой его точке выполняется равенство:<span class="fb">F′(x) = f(x)</span>' },
+      { id: 47, cat: 'calc',
+        q: 'Что называется неопределенным интегралом?',
+        a: '<strong>Неопределённым интегралом</strong> от функции <i>f(x)</i> называется совокупность всех её первообразных:<span class="fb">∫ f(x) dx = F(x) + C</span>где F′(x) = f(x), а <i>C</i> — произвольная постоянная интегрирования.' },
+      { id: 48, cat: 'calc',
+        q: 'Запишите формулы неопределенных интегралов элементарных функций.',
+        a: '• <span class="f">∫ k dx = kx + C</span><br>• <span class="f">∫ x<sup>n</sup> dx = x<sup>n+1</sup> / (n + 1) + C</span> (n ≠ −1)<br>• <span class="f">∫ (1/x) dx = ln|x| + C</span><br>• <span class="f">∫ e<sup>x</sup> dx = e<sup>x</sup> + C</span> &nbsp; • <span class="f">∫ a<sup>x</sup> dx = a<sup>x</sup> / ln a + C</span><br>• <span class="f">∫ sin x dx = −cos x + C</span> &nbsp; • <span class="f">∫ cos x dx = sin x + C</span><br>• <span class="f">∫ (1 / cos<sup>2</sup>x) dx = tg x + C</span> &nbsp; • <span class="f">∫ (1 / sin<sup>2</sup>x) dx = −ctg x + C</span>' },
+      { id: 49, cat: 'calc',
+        q: 'Запишите формулу Ньютона-Лейбница.',
+        a: 'Формула для вычисления определённого интеграла через первообразную:<span class="fb">∫<sub>a</sub><sup>b</sup> f(x) dx = F(x)|<sub>a</sub><sup>b</sup> = F(b) − F(a)</span>где <i>F(x)</i> — любая первообразная функции <i>f(x)</i> на отрезке [a; b].' },
+      { id: 50, cat: 'calc',
+        q: 'В чем состоит геометрический смысл определенного интеграла?',
+        a: 'Определённый интеграл от непрерывной неотрицательной функции <i>f(x) ≥ 0</i> на отрезке [a; b] численно равен <strong>площади криволинейной трапеции</strong>, ограниченной сверху графиком <i>y = f(x)</i>, снизу — осью Ox, по бокам — прямыми x = a и x = b.' },
+      { id: 51, cat: 'calc',
+        q: 'Что называется криволинейной трапецией?',
+        a: '<strong>Криволинейной трапецией</strong> называется плоская фигура, ограниченная графиком непрерывной неотрицательной функции <i>y = f(x)</i>, осью абсцисс (Ox) и вертикальными прямыми <i>x = a</i> и <i>x = b</i>.' },
+      { id: 52, cat: 'calc',
+        q: 'Приведите пример вычисления площади криволинейной трапеции.',
+        a: 'Найдём площадь фигуры, ограниченной параболой <i>y = x<sup>2</sup></i>, осью Ox и прямыми x = 0, x = 3:<span class="fb">S = ∫<sub>0</sub><sup>3</sup> x<sup>2</sup> dx = (x<sup>3</sup> / 3)|<sub>0</sub><sup>3</sup> = 3<sup>3</sup>/3 − 0<sup>3</sup>/3 = 27/3 = 9 (кв. ед.)</span>' },
+      { id: 53, cat: 'calc',
+        q: 'Что называется дифференциальным уравнением?',
+        a: '<strong>Дифференциальным уравнением</strong> называется уравнение, связывающее независимую переменную <i>x</i>, неизвестную функцию <i>y = f(x)</i> и её производные (или дифференциалы) различных порядков: <i>F(x, y, y′, y″, …) = 0</i>.' },
+      { id: 54, cat: 'calc',
+        q: 'Приведите пример решения простейшего дифференциального уравнения.',
+        a: 'Решим уравнение <i>y′ = 2x</i>.<br>Запишем <i>dy / dx = 2x ⇒ dy = 2x dx</i>. Проинтегрируем обе части:<span class="fb">y = ∫ 2x dx = x<sup>2</sup> + C</span>Это общее решение, где <i>C</i> — произвольная постоянная.' },
+
+      // === РАЗДЕЛ 5: ЛИНЕЙНАЯ АЛГЕБРА, МАТРИЦЫ И ОПРЕДЕЛИТЕЛИ (55–85) ===
+      { id: 55, cat: 'linalg',
+        q: 'Что называется линейной алгеброй?',
+        a: '<strong>Линейная алгебра</strong> — раздел алгебры, изучающий объекты линейной природы: матрицы, определители, системы линейных алгебраических уравнений, векторы, векторные пространства и линейные преобразования.' },
+      { id: 56, cat: 'linalg',
+        q: 'Что называется системой линейных алгебраических уравнений?',
+        a: '<strong>Системой линейных алгебраических уравнений (СЛАУ)</strong> называется совокупность из <i>m</i> уравнений первой степени с <i>n</i> неизвестными x<sub>1</sub>, x<sub>2</sub>, …, x<sub>n</sub>, для которых нужно найти общие решения, обращающие каждое уравнение в верное равенство.' },
+      { id: 57, cat: 'linalg',
+        q: 'Какая система линейных алгебраических уравнений называется однородной?',
+        a: 'СЛАУ называется <strong>однородной</strong>, если все её свободные члены (правые части уравнений) равны нулю: b<sub>1</sub> = b<sub>2</sub> = … = b<sub>m</sub> = 0. Однородная система всегда совместна (имеет нулевое решение).' },
+      { id: 58, cat: 'linalg',
+        q: 'Какая система линейных алгебраических уравнений называется квадратной?',
+        a: 'СЛАУ называется <strong>квадратной</strong>, если число уравнений равно числу неизвестных (<i>m = n</i>). Основная матрица такой системы квадратная.' },
+      { id: 59, cat: 'linalg',
+        q: 'Какая система линейных алгебраических уравнений называется совместимой?',
+        a: 'СЛАУ называется <strong>совместной (совместимой)</strong>, если она имеет <strong>хотя бы одно</strong> решение. Если решений нет, система называется несовместной.' },
+      { id: 60, cat: 'linalg',
+        q: 'Какая система линейных алгебраических уравнений называется определенной?',
+        a: 'Совместная СЛАУ называется <strong>определённой</strong>, если она имеет <strong>единственное</strong> решение. Если решений бесконечно много — система называется неопределённой.' },
+      { id: 61, cat: 'linalg',
+        q: 'Что называется матрицей?',
+        a: '<strong>Матрицей</strong> размера <i>m × n</i> называется прямоугольная таблица чисел (или других элементов), состоящая из <i>m</i> строк и <i>n</i> столбцов.' },
+      { id: 62, cat: 'linalg',
+        q: 'Как обозначаются матрицы и их элементы?',
+        a: 'Матрицы обозначаются <strong>заглавными</strong> латинскими буквами: <i>A, B, C, …</i> (или A<sub>m×n</sub>).<br>Элементы матрицы обозначаются соответствующей <strong>строчной</strong> буквой с двумя индексами: <span class="f">a<sub>ij</sub></span>, где <i>i</i> — номер строки, <i>j</i> — номер столбца.' },
+      { id: 63, cat: 'linalg',
+        q: 'Какие матрицы называются квадратными?',
+        a: 'Матрица называется <strong>квадратной</strong> порядка <i>n</i>, если число её строк равно числу столбцов (<i>m = n</i>).' },
+      { id: 64, cat: 'linalg',
+        q: 'Что называется главной диагональю матрицы?',
+        a: '<strong>Главной диагональю</strong> квадратной матрицы называется совокупность элементов, идущих от левого верхнего угла к правому нижнему, у которых номер строки равен номеру столбца: <span class="f">a<sub>11</sub>, a<sub>22</sub>, …, a<sub>nn</sub></span>.' },
+      { id: 65, cat: 'linalg',
+        q: 'Что называется следом матрицы?',
+        a: '<strong>Следом квадратной матрицы</strong> (обозначается tr A или Sp A) называется сумма элементов её главной диагонали:<span class="fb">tr(A) = Σ a<sub>ii</sub> = a<sub>11</sub> + a<sub>22</sub> + … + a<sub>nn</sub></span>' },
+      { id: 66, cat: 'linalg',
+        q: 'Что называется вектор-строкой?',
+        a: '<strong>Вектор-строкой</strong> (матрицей-строкой) называется матрица размера <i>1 × n</i>, состоящая из одной строки:<span class="fb">A = (a<sub>1</sub> &nbsp; a<sub>2</sub> &nbsp; … &nbsp; a<sub>n</sub>)</span>' },
+      { id: 67, cat: 'linalg',
+        q: 'Что называется вектор-столбцом?',
+        a: '<strong>Вектор-столбцом</strong> (матрицей-столбцом) называется матрица размера <i>m × 1</i>, состоящая из одного столбца.' },
+      { id: 68, cat: 'linalg',
+        q: 'Какая матрица называется диагональной?',
+        a: 'Квадратная матрица называется <strong>диагональной</strong>, если все её элементы, не лежащие на главной диагонали, равны нулю: <span class="f">a<sub>ij</sub> = 0</span> при всех i ≠ j.' },
+      { id: 69, cat: 'linalg',
+        q: 'Какая матрица называется единичной?',
+        a: '<strong>Единичной матрицей</strong> (обозначается <i>E</i> или <i>I</i>) называется диагональная матрица, у которой все элементы главной диагонали равны 1, а остальные — 0.<span class="fb">E = <table class="mtx"><tr><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td></tr></table> &nbsp; (для порядка 2)</span>' },
+      { id: 70, cat: 'linalg',
+        q: 'Какая матрица называется нижне-треугольной?',
+        a: 'Квадратная матрица называется <strong>нижне-треугольной</strong>, если все её элементы, расположенные строго <em>выше</em> главной диагонали, равны нулю (a<sub>ij</sub> = 0 при i &lt; j).' },
+      { id: 71, cat: 'linalg',
+        q: 'Какая матрица называется верхне-треугольной?',
+        a: 'Квадратная матрица называется <strong>верхне-треугольной</strong>, если все её элементы, расположенные строго <em>ниже</em> главной диагонали, равны нулю (a<sub>ij</sub> = 0 при i &gt; j).' },
+      { id: 72, cat: 'linalg',
+        q: 'Какие матрицы называются равными?',
+        a: 'Две матрицы <i>A</i> и <i>B</i> называются <strong>равными</strong> (A = B), если они имеют <strong>одинаковый размер</strong> (m × n) и все их соответствующие элементы попарно равны: <span class="f">a<sub>ij</sub> = b<sub>ij</sub></span>.' },
+      { id: 73, cat: 'linalg',
+        q: 'Как выполняется транспонирование матрицы?',
+        a: '<strong>Транспонирование матрицы</strong> (обозначается A<sup>T</sup>) выполняется путём <strong>замены всех её строк соответствующими столбцами</strong> с сохранением порядка (элементы a<sub>ij</sub> переходят на места a<sub>ji</sub>). Если A имеет размер m × n, то A<sup>T</sup> имеет размер n × m.' },
+      { id: 74, cat: 'linalg',
+        q: 'Какая матрица называется симметричной?',
+        a: 'Квадратная матрица называется <strong>симметричной</strong>, если она равна своей транспонированной матрице: <span class="f">A<sup>T</sup> = A</span> (то есть элементы симметричны относительно главной диагонали: <span class="f">a<sub>ij</sub> = a<sub>ji</sub></span>).' },
+      { id: 75, cat: 'linalg',
+        q: 'Как выполняется сложение матриц?',
+        a: 'Складывать можно только матрицы <strong>одинакового размера</strong>. Сумма C = A + B получается путём сложения соответствующих элементов:<span class="fb">c<sub>ij</sub> = a<sub>ij</sub> + b<sub>ij</sub></span>' },
+      { id: 76, cat: 'linalg',
+        q: 'Какие матрицы называются противоположными?',
+        a: 'Матрица −A называется <strong>противоположной</strong> матрице A, если она имеет тот же размер и все её элементы имеют противоположные знаки (в сумме они дают нулевую матрицу: <span class="f">A + (−A) = 0</span>).' },
+      { id: 77, cat: 'linalg',
+        q: 'Как выполняется умножение матрицы на число?',
+        a: 'Чтобы умножить матрицу <i>A</i> на число λ, нужно <strong>каждый элемент матрицы</strong> умножить на это число:<span class="fb">(λ · A)<sub>ij</sub> = λ · a<sub>ij</sub></span>' },
+      { id: 78, cat: 'linalg',
+        q: 'Какая матрица называется обратной данной?',
+        a: 'Квадратная матрица A<sup>−1</sup> называется <strong>обратной</strong> для квадратной матрицы A, если их произведение в любом порядке равно единичной матрице:<span class="fb">A · A<sup>−1</sup> = A<sup>−1</sup> · A = E</span>Обратная матрица существует только для невырожденной матрицы (det A ≠ 0).' },
+      { id: 79, cat: 'linalg',
+        q: 'В чем заключается особенность вычисления определителя с двумя равными строками?',
+        a: 'Определитель матрицы, у которой есть две <strong>одинаковые (равные)</strong> строки, всегда <strong>равен нулю</strong> (det A = 0).' },
+      { id: 80, cat: 'linalg',
+        q: 'Чему равен определитель диагональной матрицы?',
+        a: 'Определитель диагональной матрицы равен <strong>произведению элементов её главной диагонали</strong>:<span class="fb">det A = a<sub>11</sub> · a<sub>22</sub> · … · a<sub>nn</sub></span>' },
+      { id: 81, cat: 'linalg',
+        q: 'В чем заключается особенность вычисления определителя матрицы с двумя пропорциональными строками?',
+        a: 'Определитель матрицы, у которой две строки <strong>пропорциональны</strong> (одна получается из другой умножением на число), всегда <strong>равен нулю</strong> (det A = 0).' },
+      { id: 82, cat: 'linalg',
+        q: 'В чем заключается особенность вычисления определителя матрицы с нулевой строкой?',
+        a: 'Если в матрице есть хотя бы одна <strong>нулевая строка</strong> (все элементы строки равны 0), то её определитель <strong>равен нулю</strong> (det A = 0).' },
+      { id: 83, cat: 'linalg',
+        q: 'Как изменяется определитель при транспонировании матрицы?',
+        a: 'При транспонировании матрицы её определитель <strong>не изменяется</strong>:<span class="fb">det(A<sup>T</sup>) = det(A)</span>' },
+      { id: 84, cat: 'linalg',
+        q: 'Как изменится определитель, если поменять местами две строки матрицы?',
+        a: 'При перестановке местами двух строк матрицы её определитель <strong>меняет знак на противоположный</strong> (умножается на −1).' },
+      { id: 85, cat: 'linalg',
+        q: 'В чем заключается особенность вычисления определителя треугольной матрицы?',
+        a: 'Определитель любой треугольной матрицы (как верхне-, так и нижне-треугольной) равен <strong>произведению элементов её главной диагонали</strong>:<span class="fb">det A = a<sub>11</sub> · a<sub>22</sub> · … · a<sub>nn</sub></span>' },
+
+      // === РАЗДЕЛ 6: ВЕРОЯТНОСТЬ И МАТЕМАТИЧЕСКАЯ СТАТИСТИКА (86–123) ===
+      { id: 86, cat: 'prob',
+        q: 'Что называется процентом?',
+        a: '<strong>Процентом</strong> (обозначается %) называется <strong>одна сотая часть</strong> целого (единицы или некоторой величины):<span class="fb">1% = 1/100 = 0,01</span>' },
+      { id: 87, cat: 'prob',
+        q: 'Какое событие называется случайным?',
+        a: '<strong>Случайным</strong> называется событие, которое при проведении испытания (опыта) при неизменных условиях <strong>может как произойти, так и не произойти</strong> (например, выпадение орла при подбрасывании монеты).' },
+      { id: 88, cat: 'prob',
+        q: 'Что называется вероятностью?',
+        a: '<strong>Вероятностью события A</strong> — P(A) — называется числовая мера степени объективной возможности его наступления. Всегда находится в пределах <span class="f">0 ≤ P(A) ≤ 1</span> (или от 0% до 100%).' },
+      { id: 89, cat: 'prob',
+        q: 'Сформулируйте классическое определение вероятности.',
+        a: 'Вероятность события A равна отношению числа <em>m</em> благоприятствующих ему исходов к общему числу <em>n</em> всех равновозможных элементарных исходов:<span class="fb">P(A) = m / n</span>' },
+      { id: 90, cat: 'prob',
+        q: 'Сформулируйте статистическое определение вероятности.',
+        a: 'Вероятностью события A называется число, около которого колеблется (к которому стремится при большом числе опытов <i>N</i>) <strong>относительная частота</strong> W(A) появления этого события:<span class="fb">W(A) = M / N ≈ P(A)</span>где <i>M</i> — число появлений события, <i>N</i> — общее число проведённых опытов.' },
+      { id: 91, cat: 'prob',
+        q: 'Какое событие называется достоверным? Приведите пример достоверного события.',
+        a: '<strong>Достоверным</strong> называется событие, которое при данных условиях испытания <strong>обязательно произойдёт</strong>. Его вероятность P(A) = 1.<br><em>Пример:</em> при броске обычного игрального кубика выпадет число очков от 1 до 6.' },
+      { id: 92, cat: 'prob',
+        q: 'Какое событие называется невозможным? Приведите пример невозможного события.',
+        a: '<strong>Невозможным</strong> называется событие, которое при данных условиях испытания <strong>никогда не произойдёт</strong>. Его вероятность P(A) = 0.<br><em>Пример:</em> при броске обычного шестигранного кубика выпадет 7 очков.' },
+      { id: 93, cat: 'prob',
+        q: 'Какое событие называется вероятным? Приведите пример вероятного события.',
+        a: '<strong>Вероятным</strong> (случайным с существенной вероятностью) называют событие, наступление которого вполне возможно и имеет заметный шанс (P(A) значительно больше нуля, обычно близко к 0,5 или выше).<br><em>Пример:</em> при подбрасывании симметричной монеты выпадет «орёл» (P = 0,5).' },
+      { id: 94, cat: 'prob',
+        q: 'Какое событие называется маловероятным? Приведите пример маловероятного события.',
+        a: '<strong>Маловероятным</strong> называется случайное событие, вероятность наступления которого очень мала (близка к нулю, например P &lt; 0,05).<br><em>Пример:</em> угадать все 6 номеров в лотерее с первого раза или выбросить три «шестёрки» подряд при броске кубика (P = 1/216 ≈ 0,0046).' },
+      { id: 95, cat: 'prob',
+        q: 'Что называется математической статистикой?',
+        a: '<strong>Математическая статистика</strong> — раздел математики, разрабатывающий методы сбора, систематизации, обработки и анализа статистических данных для научных и практических выводов.' },
+      { id: 96, cat: 'prob',
+        q: 'В чем состоит основная задача математической статистики?',
+        a: 'Основная задача — <strong>по ограниченной выборке</strong> (части данных) сделать максимально точные и достоверные выводы о свойствах, распределении и числовых характеристиках <strong>всей генеральной совокупности</strong>.' },
+      { id: 97, cat: 'prob',
+        q: 'Что называется генеральной совокупностью?',
+        a: '<strong>Генеральной совокупностью</strong> называется множество <strong>всех</strong> возможных объектов (элементов), подлежащих статистическому изучению по данному признаку.' },
+      { id: 98, cat: 'prob',
+        q: 'Что называется выборкой?',
+        a: '<strong>Выборкой</strong> (выборочной совокупностью) называется подмножество объектов, случайно отобранных из генеральной совокупности для непосредственного исследования.' },
+      { id: 99, cat: 'prob',
+        q: 'Какая выборка называется повторной?',
+        a: '<strong>Повторной</strong> называется выборка, при которой каждый отобранный объект после измерения <strong>возвращается обратно</strong> в генеральную совокупность и может быть выбран снова.' },
+      { id: 100, cat: 'prob',
+        q: 'Какая выборка называется бесповторной?',
+        a: '<strong>Бесповторной</strong> называется выборка, при которой отобранный объект <strong>не возвращается</strong> обратно в генеральную совокупность и не может попасть в выборку дважды.' },
+      { id: 101, cat: 'prob',
+        q: 'Какая выборка называется репрезентативной?',
+        a: '<strong>Репрезентативной</strong> (представительной) называется выборка, которая по своим основным характеристикам и пропорциям <strong>правильно (адекватно) отражает свойства всей генеральной совокупности</strong>.' },
+      { id: 102, cat: 'prob',
+        q: 'Приведите пример нерепрезентативной выборки.',
+        a: '<em>Пример:</em> опрашивать только посетителей фитнес-клуба, чтобы оценить средний уровень физической активности всех жителей города, либо опрашивать только студентов первого курса о качестве обучения во всём вузе.' },
+      { id: 103, cat: 'prob',
+        q: 'Как репрезентативность выборки влияет на решение основной задачи математической статистики?',
+        a: 'Если выборка <strong>репрезентативна</strong>, выводы по ней можно корректно перенести на всю генеральную совокупность. Если выборка <strong>нерепрезентативна</strong>, оценки будут смещёнными и ложными — основная задача статистики не может быть решена верно.' },
+      { id: 104, cat: 'prob',
+        q: 'Как осуществляется простой случайный отбор?',
+        a: 'Все объекты генеральной совокупности нумеруются, после чего нужные элементы отбираются <strong>случайным образом</strong> (жеребьёвкой или с помощью генератора случайных чисел) с равной вероятностью для каждого объекта.' },
+      { id: 105, cat: 'prob',
+        q: 'Как осуществляется типичный отбор?',
+        a: 'Генеральную совокупность предварительно разбивают на <strong>однородные группы (типы/страты)</strong> по важному признаку (например, по полу или возрасту), а затем из каждой группы пропорционально её доле делают случайный отбор.' },
+      { id: 106, cat: 'prob',
+        q: 'Как осуществляется механический отбор?',
+        a: 'Все объекты выстраиваются в список/очередь, после чего отбирается <strong>каждый k-й элемент</strong> через равные интервалы (например, каждая 10-я деталь с конвейера или каждый 5-й ученик в списке).' },
+      { id: 107, cat: 'prob',
+        q: 'Перечислите основные этапы статистической обработки данных.',
+        a: '1. Сбор данных (формирование выборки).<br>2. Систематизация и группировка (упорядочивание, составление вариационного ряда и таблиц частот).<br>3. Наглядное представление (графики, гистограммы, полигоны, диаграммы).<br>4. Вычисление числовых характеристик (среднее, мода, медиана, размах, дисперсия, СКО).<br>5. Анализ данных и формулирование выводов.' },
+      { id: 108, cat: 'prob',
+        q: 'Что называется объемом распределения?',
+        a: '<strong>Объёмом распределения</strong> (объёмом выборки, обозначается <i>n</i>) называется общее количество наблюдений (элементов) в данном ряду данных. Равен сумме всех абсолютных частот.' },
+      { id: 109, cat: 'prob',
+        q: 'Что называется размахом измерения?',
+        a: '<strong>Размахом измерения</strong> (обозначается <i>R</i>) называется разность между наибольшим и наименьшим значениями в ряду данных:<span class="fb">R = x<sub>max</sub> − x<sub>min</sub></span>' },
+      { id: 110, cat: 'prob',
+        q: 'Что называется модой измерения?',
+        a: '<strong>Модой</strong> (обозначается <i>M<sub>o</sub></i>) называется значение (варианта), которое встречается в ряду данных <strong>наиболее часто</strong> (имеет наибольшую частоту).' },
+      { id: 111, cat: 'prob',
+        q: 'Приведите пример определения моды измерения.',
+        a: 'Дан ряд оценок: 3, 4, 5, 4, 4, 5, 3, 4.<br>Значение <b>4</b> встречается 4 раза — чаще всех остальных. Следовательно, мода <span class="f">M<sub>o</sub> = 4</span>.' },
+      { id: 112, cat: 'prob',
+        q: 'Что называется средним арифметическим?',
+        a: '<strong>Средним арифметическим</strong> (x̄) называется отношение суммы всех значений выборки к их общему количеству <i>n</i>:<span class="fb">x̄ = (x<sub>1</sub> + x<sub>2</sub> + … + x<sub>n</sub>) / n</span>' },
+      { id: 113, cat: 'prob',
+        q: 'Что называется вариантой измерения?',
+        a: '<strong>Вариантой</strong> (<i>x<sub>i</sub></i>) называется отдельное наблюдаемое значение изучаемого признака в статистическом ряде (выборке).' },
+      { id: 114, cat: 'prob',
+        q: 'Что называется рядом данных (вариационным рядом)?',
+        a: '<strong>Вариационным рядом</strong> называется ряд данных, в котором все варианты <strong>упорядочены</strong> по возрастанию (или убыванию), обычно вместе с указанием их частот.' },
+      { id: 115, cat: 'prob',
+        q: 'Что называется медианой измерения?',
+        a: '<strong>Медианой</strong> (<i>M<sub>e</sub></i>) называется число, стоящее ровно <strong>в середине упорядоченного</strong> по возрастанию ряда данных:<br>• если <i>n</i> нечётно — это средний элемент ряда;<br>• если <i>n</i> чётно — это среднее арифметическое двух центральных элементов.' },
+      { id: 116, cat: 'prob',
+        q: 'Приведите пример определения медианы измерения.',
+        a: '• Нечётное число элементов (2, 5, 7, 10, 14): медиана <span class="f">M<sub>e</sub> = 7</span>.<br>• Чётное число элементов (2, 5, 7, 10): центральные числа 5 и 7, поэтому <span class="f">M<sub>e</sub> = (5 + 7) / 2 = 6</span>.' },
+      { id: 117, cat: 'prob',
+        q: 'Что называется абсолютной частотой варианты?',
+        a: '<strong>Абсолютной частотой варианты</strong> (<i>n<sub>i</sub></i>) называется число, показывающее, <strong>сколько раз</strong> данная варианта встретилась в выборке.' },
+      { id: 118, cat: 'prob',
+        q: 'Что называется относительной вариантой измерения?',
+        a: '<strong>Относительной частотой (вариантой)</strong> (<i>w<sub>i</sub></i>) называется отношение абсолютной частоты этой варианты к общему объёму выборки <i>n</i> (выражается в долях или процентах):<span class="fb">w<sub>i</sub> = n<sub>i</sub> / n &nbsp;&nbsp; (или в %: &nbsp; (n<sub>i</sub> / n) · 100%)</span>' },
+      { id: 119, cat: 'prob',
+        q: 'В каком случае используется номинативная шкала?',
+        a: '<strong>Номинативная (номинальная) шкала</strong> используется для измерения <strong>качественных признаков</strong>, которые можно только классифицировать (обозначить именами/категориями), но нельзя упорядочить или складывать (например: пол, цвет глаз, группа крови, марка автомобиля, город проживания).' },
+      { id: 120, cat: 'prob',
+        q: 'Приведите пример совокупности данных, для которой вычисление среднего арифметического не имеет практического смысла.',
+        a: '<em>Примеры:</em> номера телефонов, номера квартир или маршрутов автобусов, почтовые индексы, числовые коды категорий (например, 1 — синий, 2 — красный, 3 — зелёный), а также данные, измеренные в номинативной шкале.' },
+      { id: 121, cat: 'prob',
+        q: 'Что называется дисперсией?',
+        a: '<strong>Дисперсией</strong> (<i>D</i> или σ<sup>2</sup>) называется среднее арифметическое квадратов отклонений значений выборки от их среднего арифметического:<span class="fb">D = [ Σ (x<sub>i</sub> − x̄)<sup>2</sup> ] / n</span>' },
+      { id: 122, cat: 'prob',
+        q: 'Что называется средним квадратическим отклонением?',
+        a: '<strong>Средним квадратическим отклонением (СКО)</strong> называется арифметический квадратный корень из дисперсии:<span class="fb">σ = √D = √( [ Σ (x<sub>i</sub> − x̄)<sup>2</sup> ] / n )</span>Имеет ту же единицу измерения, что и сами данные.' },
+      { id: 123, cat: 'prob',
+        q: 'Как характеризует выборку значение дисперсии (среднего квадратического отклонения)?',
+        a: 'Дисперсия и СКО характеризуют <strong>степень разброса (рассеивания)</strong> значений выборки вокруг среднего арифметического:<br>• <strong>Чем меньше</strong> D и σ, тем более однородна выборка (значения кучно лежат рядом со средним).<br>• <strong>Чем больше</strong> D и σ, тем сильнее разброс данных и ниже однородность.<br>• При D = σ = 0 все значения в выборке одинаковы.' }
+    ];
+
+    // === УТИЛИТЫ ДЛЯ УМНОГО ПОИСКА ===
+    const normalizeText = (str) =>
+      str
+        .toLowerCase()
+        .replace(/ё/g, 'е')
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/\s+/g, ' ');
+
+    // Предвычисляем очищенный текст для мгновенного поиска
+    const INDEXED_QA = QA_DATA.map(item => ({
+      ...item,
+      searchBlob: normalizeText(item.q + ' ' + item.a + ' ' + CAT_META[item.cat].name)
+    }));
+
+    // Экранирование спецсимволов для RegExp
+    const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    // Подсветка всех найденных токенов без порчи HTML-тегов
+    function highlightHTML(html, tokens) {
+      if (!tokens.length) return html;
+      // Строим шаблон с учетом е/ё
+      const pattern = tokens
+        .map(t => escapeRegExp(t).replace(/е/gi, '[её]'))
+        .join('|');
+      const regex = new RegExp(`(${pattern})`, 'gi');
+
+      // Разделяем на HTML-теги и обычный текст, подсвечиваем только текст
+      return html.split(/(<[^>]+>)/g).map(part => {
+        if (part.startsWith('<')) return part;
+        return part.replace(regex, '<mark class="hl">$1</mark>');
+      }).join('');
+    }
+
+    // === ЭЛЕМЕНТЫ DOM ===
+    const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('clearBtn');
+    const resetSearchBtn = document.getElementById('resetSearchBtn');
+    const questionsList = document.getElementById('questionsList');
+    const counter = document.getElementById('counter');
+    const emptyState = document.getElementById('emptyState');
+    const fallbackBanner = document.getElementById('fallbackBanner');
+    const catBtns = document.querySelectorAll('.cat-btn');
+    const expandAllBtn = document.getElementById('expandAllBtn');
+    const collapseAllBtn = document.getElementById('collapseAllBtn');
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+
+    let currentCat = 'all';
+    const openIds = new Set(); // какие карточки раскрыты вручную
+
+    function render() {
+      const rawQuery = searchInput.value.trim();
+      const tokens = normalizeText(rawQuery)
+        .split(' ')
+        .filter(t => t.length > 0);
+
+      clearBtn.classList.toggle('hidden', rawQuery.length === 0);
+
+      // Фильтрация по разделу
+      const basePool = currentCat === 'all'
+        ? INDEXED_QA
+        : INDEXED_QA.filter(item => item.cat === currentCat);
+
+      let results = basePool;
+      let isFallback = false;
+
+      if (tokens.length > 0) {
+        // 1) Точный поиск: ВСЕ слова встречаются в любом порядке
+        const exactMatches = basePool.filter(item =>
+          tokens.every(tok => item.searchBlob.includes(tok))
+        );
+
+        if (exactMatches.length > 0) {
+          results = exactMatches;
+        } else {
+          // 2) Частичный поиск: хотя бы одно слово совпало
+          const partialMatches = basePool
+            .map(item => ({
+              item,
+              score: tokens.reduce((acc, tok) => acc + (item.searchBlob.includes(tok) ? 1 : 0), 0)
+            }))
+            .filter(entry => entry.score > 0)
+            .sort((a, b) => b.score - a.score)
+            .map(entry => entry.item);
+
+          results = partialMatches;
+          isFallback = partialMatches.length > 0;
+        }
+      }
+
+      // Обновляем счётчик и плашки
+      counter.textContent = `Найдено: ${results.length} из ${basePool.length}`;
+      fallbackBanner.classList.toggle('hidden', !isFallback);
+      emptyState.classList.toggle('hidden', results.length > 0);
+
+      if (results.length === 0) {
+        questionsList.innerHTML = '';
+        return;
+      }
+
+      const autoOpen = tokens.length > 0;
+
+      // Рендер карточек
+      const fragment = results.map(item => {
+        const meta = CAT_META[item.cat];
+        const isOpen = autoOpen || openIds.has(item.id);
+        const qText = highlightHTML(item.q, tokens);
+        const aText = highlightHTML(item.a, tokens);
+
+        return `
+          <article data-id="${item.id}" class="qa-card rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition overflow-hidden shadow-sm">
+            <button type="button" class="qa-toggle w-full text-left px-4 py-3.5 flex items-start justify-between gap-3 focus:outline-none focus:bg-slate-800/50">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  <span class="text-xs font-bold text-slate-400 bg-slate-800 px-2 py-0.5 rounded">#${item.id}</span>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded border ${meta.badge}">${meta.name}</span>
+                </div>
+                <h3 class="text-sm sm:text-base font-semibold text-slate-100 leading-snug">${qText}</h3>
+              </div>
+              <span class="chevron shrink-0 mt-1 w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center text-slate-300 transition-transform duration-200 ${isOpen ? 'rotate-180 bg-sky-500/20 text-sky-300' : ''}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </span>
+            </button>
+            <div class="qa-body ${isOpen ? '' : 'hidden'} px-4 pb-4 pt-1 border-t border-slate-800/80 bg-slate-950/40 text-sm sm:text-[15px] text-slate-200 leading-relaxed">
+              ${aText}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      questionsList.innerHTML = fragment;
+    }
+
+    // Делегирование клика по карточке (раскрыть/свернуть)
+    questionsList.addEventListener('click', (e) => {
+      const btn = e.target.closest('.qa-toggle');
+      if (!btn) return;
+      const card = btn.closest('.qa-card');
+      const id = Number(card.dataset.id);
+      const body = card.querySelector('.qa-body');
+      const chevron = card.querySelector('.chevron');
+
+      const willOpen = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !willOpen);
+      chevron.classList.toggle('rotate-180', willOpen);
+      chevron.classList.toggle('bg-sky-500/20', willOpen);
+      chevron.classList.toggle('text-sky-300', willOpen);
+
+      if (willOpen) openIds.add(id);
+      else openIds.delete(id);
+    });
+
+    // Поиск в реальном времени
+    searchInput.addEventListener('input', render);
+
+    // Очистка поиска
+    function clearSearch() {
+      searchInput.value = '';
+      render();
+      searchInput.focus();
+    }
+    clearBtn.addEventListener('click', clearSearch);
+    resetSearchBtn.addEventListener('click', () => {
+      currentCat = 'all';
+      updateCatButtons();
+      clearSearch();
+    });
+
+    // Переключение разделов
+    function updateCatButtons() {
+      catBtns.forEach(btn => {
+        const active = btn.dataset.cat === currentCat;
+        btn.className = active
+          ? 'cat-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition bg-sky-500 text-white shadow'
+          : 'cat-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700';
+      });
+    }
+    catBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentCat = btn.dataset.cat;
+        updateCatButtons();
+        render();
+      });
+    });
+
+    // Развернуть / Свернуть все
+    expandAllBtn.addEventListener('click', () => {
+      QA_DATA.forEach(q => openIds.add(q.id));
+      render();
+    });
+    collapseAllBtn.addEventListener('click', () => {
+      openIds.clear();
+      if (searchInput.value.trim()) {
+        // Сворачиваем даже при поиске вручную
+        document.querySelectorAll('.qa-body').forEach(b => b.classList.add('hidden'));
+        document.querySelectorAll('.chevron').forEach(c => c.classList.remove('rotate-180', 'bg-sky-500/20', 'text-sky-300'));
+      } else {
+        render();
+      }
+    });
+
+    // Горячие клавиши: "/" — фокус в поиск, "Escape" — очистить и сфокусироваться
+    window.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        clearSearch();
+      }
+    });
+
+    // Кнопка "Наверх"
+    window.addEventListener('scroll', () => {
+      const show = window.scrollY > 350;
+      scrollTopBtn.classList.toggle('opacity-0', !show);
+      scrollTopBtn.classList.toggle('pointer-events-none', !show);
+      scrollTopBtn.classList.toggle('translate-y-2', !show);
+    });
+    scrollTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Первый рендер
+    render();
+  </script>
+</body>
+</html>
